@@ -1,0 +1,91 @@
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  padding: 0.75rem 0.25rem; /* Pequeño ajuste lateral para que las auras no se recorten en los bordes */
+  user-select: none;
+  
+  /* Optimización responsiva clave para móviles */
+  width: 100%;
+  overflow-x: auto; /* Permite scroll horizontal si la ruta es muy larga */
+  white-space: nowrap; /* Fuerza a las migas de pan a mantenerse en una sola línea */
+  -webkit-overflow-scrolling: touch; /* Scroll suave y nativo en iOS y Android */
+}
+
+/* Ocultar barra de scroll en navegadores modernos para mantener la interfaz limpia */
+.breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+.breadcrumbs {
+  -ms-overflow-style: none;  /* IE y Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Base común para botones (enlaces y posición actual) */
+.breadcrumbs__link, 
+.breadcrumbs__current {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  background-color: #0b0b0f; /* Fondo negro profundo */
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.8rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0; /* Evita que los botones se deformen o se aplasten al scrollear */
+}
+
+/* Enlaces navegables (Páginas anteriores) */
+.breadcrumbs__link {
+  color: #94a3b8;
+  border: 1px solid #1e293b;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Efecto activo de Hover con Aura Azul brillante */
+.breadcrumbs__link:hover {
+  color: #00f3ff;
+  border-color: #00f3ff;
+  background-color: #050507;
+  /* Aura de luz azul intensa alrededor */
+  box-shadow: 0 0 12px rgba(0, 243, 255, 0.35), 
+              inset 0 0 6px rgba(0, 243, 255, 0.1);
+  transform: translateY(-1px);
+}
+
+/* Separadores de flecha estilizados */
+.breadcrumbs__separator {
+  color: #00e5ff;
+  font-weight: bold;
+  opacity: 0.7;
+  text-shadow: 0 0 5px rgba(0, 229, 255, 0.5);
+  flex-shrink: 0; /* Mantiene la flecha intacta en pantallas delgadas */
+}
+
+/* Pestaña de la página actual (No es clickeable, mantiene aura fija tenue) */
+.breadcrumbs__current {
+  color: #ffffff;
+  border: 1px solid #00f3ff;
+  font-weight: bold;
+  /* Aura azul persistente de estado activo */
+  box-shadow: 0 0 8px rgba(0, 243, 255, 0.2);
+}
+
+/* ==========================================================================
+   MEDIA QUERIES - DETALLES TÁCTILES
+   ========================================================================== */
+@media (max-width: 480px) {
+  .breadcrumbs {
+    gap: 0.5rem; /* Reduce un poco el espacio en celulares para mostrar más contenido */
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .breadcrumbs__link, 
+  .breadcrumbs__current {
+    padding: 0.35rem 0.75rem; /* Ajuste sutil del tamaño del botón en celulares */
+    font-size: 0.75rem;
+  }
+}

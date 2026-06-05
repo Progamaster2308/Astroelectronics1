@@ -1,0 +1,80 @@
+.navbar {
+  background-color: #0b0b0f;
+  border-bottom: 2px solid #00e5ff;
+  padding: 0 2rem;
+  min-height: 70px; /* Cambiado de height a min-height para dar flexibilidad en móvil */
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.navbar__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+}
+
+.navbar__brandGlow {
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.5rem;
+  text-shadow: 0 0 10px #00e5ff, 0 0 20px #00e5ff;
+  text-decoration: none;
+  white-space: nowrap; /* Evita que el nombre de la marca se parta en dos renglones */
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Estilos de tus botones integrados */
+.view-toggle-btn {
+  background: transparent;
+  color: #00e5ff;
+  border: 1px solid #00e5ff;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  white-space: nowrap; /* Mantiene el texto del botón en una sola línea */
+}
+
+.view-toggle-btn:hover, .active-admin-mode {
+  background: #00e5ff;
+  color: #000;
+  box-shadow: 0 0 12px #00e5ff;
+}
+
+/* ==========================================================================
+   MEDIA QUERIES - OPTIMIZACIÓN DEL NAVBAR
+   ========================================================================== */
+@media (max-width: 580px) {
+  .navbar {
+    padding: 0.8rem 1rem; /* Reduce el espacio alrededor en pantallas pequeñas */
+  }
+
+  .navbar__inner {
+    flex-direction: column; /* Apila el título arriba y las acciones abajo en celulares */
+    justify-content: center;
+    gap: 0.8rem;
+    text-align: center;
+  }
+
+  .navbar__brandGlow {
+    font-size: 1.3rem; /* Reduce ligeramente el tamaño de la letra del logo */
+  }
+
+  .navbar__actions {
+    width: 100%;
+    justify-content: center; /* Centra los botones de acción en el móvil */
+    gap: 1rem;
+  }
+}
