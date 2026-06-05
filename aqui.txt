@@ -1,0 +1,360 @@
+```sql
+-- =========================================================================
+--  MACHETE DE RESPALDO PARA EL EXAMEN: BASE DE DATOS Y GESTIÓN DE USUARIOS
+-- =========================================================================
+
+-- -------------------------------------------------------------------------
+--  BLOQUE 1: ESTRUCTURA DE LA BASE DE DATOS (empresa_Bryan)
+-- -------------------------------------------------------------------------
+
+-- 1. Crear e inicializar la base de datos
+CREATE DATABASE empresa_Bryan;
+USE empresa_Bryan;
+
+-- 2. Tabla Base 1: Departamentos
+CREATE TABLE departamentos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(50)
+);
+
+-- 3. Tabla Base 2: Empleados (Relacionada con Departamentos)
+CREATE TABLE empleados (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(50),
+    puesto VARCHAR(50),
+    salario DECIMAL(10,2),
+    id_depto INT,
+    FOREIGN KEY (id_depto) REFERENCES departamentos(id)
+);
+
+-- 4. Tabla Base 3: Proyectos (Relacionada con Empleados)
+CREATE TABLE proyectos (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(50),
+    id_emp INT,
+    FOREIGN KEY (id_emp) REFERENCES empleados(id)
+);
+
+-- 5. Tablas 4 y 5: Clientes y Tareas (Para completar las 5 tablas requeridas)
+CREATE TABLE clientes (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(50)
+);
+
+CREATE TABLE tareas (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    descripcion VARCHAR(100)
+);
+
+-- 6. Tabla 6: Asignación Avanzada (Relacionada a por lo menos DOS tablas: proyectos y clientes)
+CREATE TABLE asignacion_proyectos (
+    id_proyecto INT,
+    id_cliente INT,
+    fecha_inicio DATE,
+    PRIMARY KEY (id_proyecto, id_cliente),
+    FOREIGN KEY (id_proyecto) REFERENCES proyectos(id),
+    FOREIGN KEY (id_cliente) REFERENCES clientes(id)
+);
+
+
+-- -------------------------------------------------------------------------
+--  BLOQUE 2: COMANDOS ESENCIALES DE USUARIOS Y GESTIÓN DE CUENTAS
+-- -------------------------------------------------------------------------
+
+-- Crear un nuevo usuario en el servidor local
+-- SINTAXIS: CREATE USER 'nombre'@'host' IDENTIFIED BY 'contraseña';
+CREATE USER 'respaldo_Bryan'@'localhost' IDENTIFIED BY 'Resp123*';
+CREATE USER 'JohnSmith'@'localhost' IDENTIFIED BY 'John123*';
+
+-- Eliminar un usuario por completo (Evita el error 1396 de usuario existente)
+-- SINTAXIS: DROP USER 'nombre'@'host';
+DROP USER 'JohnSmith'@'localhost';
+
+-- Cambiar la contraseña de un usuario existente
+-- SINTAXIS: ALTER USER 'nombre'@'host' IDENTIFIED BY 'nueva_contraseña';
+ALTER USER 'JohnSmith'@'localhost' IDENTIFIED BY 'NuevaClave123*';
+
+-- Consultar qué permisos o privilegios tiene asignados un usuario actualmente
+-- SINTAXIS: SHOW GRANTS FOR 'nombre'@'host';
+SHOW GRANTS FOR 'JohnSmith'@'localhost';
+
+-- REGLA DE ORO: Aplicar cambios en la memoria después de cualquier alteración de usuarios o permisos
+FLUSH PRIVILEGES;
+
+-- -------------------------------------------------------------------------
+--  BLOQUE 3: CONTROL DE PRIVILEGIOS (GRANT / REVOKE)
+-- -------------------------------------------------------------------------
+
+-- REQUERIMIENTO A: Asignar permisos estrictos de lectura para USUARIO DE RESPALDO
+-- (*.* aplica de forma global a todas las bases de datos del servidor para que funcione mysqldump)
+GRANT SELECT, LOCK TABLES, SHOW VIEW, TRIGGER, PROCESS ON *.* TO 'respaldo_Bryan'@'localhost';
+
+-- REQUERIMIENTO B: Asignar permisos estructurales y de datos para USUARIO DE RESTAURACIÓN
+-- (empresa_Bryan.* le da control solo sobre las tablas de esa base de datos específica)
+GRANT CREATE, DROP, ALTER, REFERENCES, INSERT, SELECT, UPDATE, DELETE ON empresa_Bryan.* TO 'JohnSmith'@'localhost';
+
+-- REQUERIMIENTO C: Control Total Absoluto (Alternativa si se requiere control de administrador)
+GRANT ALL PRIVILEGES ON empresa_Bryan.* TO 'JohnSmith'@'localhost';
+
+-- REQUERIMIENTO D: Revocar o quitar permisos específicos a un usuario
+-- SINTAXIS: REVOKE permiso1, permiso2 ON base_datos.tabla FROM 'usuario'@'host';
+REVOKE DROP, ALTER ON empresa_Bryan.* FROM 'JohnSmith'@'localhost';
+
+-- REQUERIMIENTO E: Permitir que un usuario le otorgue sus mismos privilegios a otras cuentas
+-- SINTAXIS: Añadir "WITH GRANT OPTION" al final del comando normal
+GRANT SELECT, UPDATE ON empresa_Bryan.* TO 'JohnSmith'@'localhost' WITH GRANT OPTION;
+
+-- REGLA DE ORO (repetir siempre al terminar los privilegios):
+FLUSH PRIVILEGES;
+
+```
+
+-- 1. DEPARTAMENTOS (10 registros)
+INSERT INTO departamentos (nombre) VALUES 
+('Sistemas'), ('Diseño'), ('Ventas'), ('Soporte'), ('Finanzas'), 
+('RRHH'), ('Marketing'), ('Calidad'), ('Seguridad'), ('Compras');
+
+-- 2. EMPLEADOS (10 registros - Relacionados con los departamentos del 1 al 10)
+INSERT INTO empleados (nombre, puesto, salario, id_depto) VALUES 
+('Carlos Gomez', 'Dev', 25000, 1), 
+('Ana Lopez', 'Designer', 20000, 2), 
+('Luis Meraz', 'Ejecutivo', 18000, 3), 
+('Sofia Castro', 'Tecnico', 15000, 4), 
+('Pedro Perez', 'Contador', 22000, 5), 
+('Maria Ruiz', 'Auxiliar', 14000, 6), 
+('Jorge Diaz', 'Analista', 17000, 7), 
+('Lucia Silva', 'QA', 19000, 8), 
+('Robert Sec', 'Pentester', 28000, 9), 
+('Elena Cruz', 'Gestor', 16000, 10);
+
+-- 3. PROYECTOS (10 registros - Relacionados con los empleados del 1 al 10)
+INSERT INTO proyectos (nombre, id_emp) VALUES 
+('App Web', 1), ('Logo Nuevo', 2), ('Venta Anual', 3), 
+('Red Local', 4), ('Auditoria', 5), ('Nomina', 6), 
+('Campaña', 7), ('Pruebas', 8), ('Hacking', 9), ('Inventario', 10);
+
+-- 4. CLIENTES (10 registros)
+INSERT INTO clientes (nombre) VALUES 
+('Alpha', 'Beta', 'Gamma', 'Omega', 'Delta', 
+ 'Sigma', 'Zeta', 'Tesla', 'Apple', 'Sony');
+
+-- 5. TAREAS (10 registros)
+INSERT INTO tareas (descripcion) VALUES 
+('Codigo'), ('Diseño UI'), ('Llamadas'), ('Instalar OS'), ('Facturas'), 
+('Contratos'), ('Posters'), ('Testear'), ('Scanner'), ('Revisar');
+
+
+
+```sql
+-- =========================================================================
+--  BOTIQUÍN DE PRIMEROS AUXILIOS: COMANDOS PARA SOLUCIONAR ERRORES EN EL EXAMEN
+-- =========================================================================
+-- -------------------------------------------------------------------------
+--  1. ERRORES DE LLAVES FORÁNEAS (No te deja borrar o modificar tablas/datos)
+-- -------------------------------------------------------------------------
+
+-- Desactivar temporalmente la revisión de llaves foráneas.
+-- Úsalo si necesitas vaciar (TRUNCATE) o borrar (DROP) una tabla que está amarrada a otra.
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- IMPORTANTE: Vuelve a activarla inmediatamente después de hacer tu movimiento
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- -------------------------------------------------------------------------
+--  2. ERRORES DE USUARIOS Y PERMISOS (Error 1396, Accesos denegados)
+-- -------------------------------------------------------------------------
+
+-- Si te sale "Operation CREATE USER failed for 'usuario'@'localhost'" (Error 1396)
+-- Significa que el usuario ya existe en la memoria fantasma. Bórralo primero:
+DROP USER IF EXISTS 'JohnSmith'@'localhost';
+DROP USER IF EXISTS 'respaldo_Bryan'@'localhost';
+
+-- Si le diste permisos a un usuario pero sigue diciendo "Access Denied" al conectar,
+-- obliga a MySQL a recargar la tabla de contraseñas y permisos en la memoria RAM:
+FLUSH PRIVILEGES;
+
+-- Si no recuerdas qué permisos exactos le diste a tu usuario de restauración:
+SHOW GRANTS FOR 'JohnSmith'@'localhost';
+
+-- Ver la lista de todos los usuarios creados en el servidor para verificar nombres:
+SELECT User, Host FROM mysql.user;
+
+-- -------------------------------------------------------------------------
+--  3. ERRORES DE ESCRITURA O DE BASE DE DATOS SELECCIONADA
+-- -------------------------------------------------------------------------
+
+-- Si te sale "No database selected" al querer meter los INSERTS o crear tablas:
+USE empresa_Bryan;
+
+-- Si quieres ver si las tablas realmente se crearon en la base de datos actual:
+SHOW TABLES;
+
+-- Si no te acuerdas cómo se llaman las columnas de una tabla o qué tipo de datos son:
+DESCRIBE empleados;
+-- (O su equivalente corto):
+DESC proyectos;
+
+-- -------------------------------------------------------------------------
+--  4. REVISIÓN DE PROCESOS (Si la consola se queda congelada o trabada)
+-- -------------------------------------------------------------------------
+-- Ver qué consultas o procesos se están ejecutando en el servidor en este momento.
+-- Útil si una consulta se quedó ciclada o bloqueó una tabla.
+SHOW PROCESSLIST;
+
+-- Si encuentras el proceso trabado en la lista anterior, toma su número de "Id" y mátalo:
+-- SINTAXIS: KILL número_id;
+-- Ejemplo: KILL 15;
+
+-- -------------------------------------------------------------------------
+--  5. SOLUCIÓN RÁPIDA DE ERRORES AL INSERTAR (Datos duplicados o nulos)
+-- -------------------------------------------------------------------------
+
+-- Si necesitas limpiar rápido los datos de una tabla para volver a meter los INSERTS desde cero.
+-- (Reinicia los contadores AUTO_INCREMENT a 1). Recuerda usar SET FOREIGN_KEY_CHECKS = 0 antes si tiene llaves.
+TRUNCATE TABLE empleados;
+
+```
+```powershell
+# =========================================================================
+#  BOTIQUÍN DE PRIMEROS AUXILIOS: COMANDOS PARA SOLUCIONAR ERRORES EN POWERSHELL
+# =========================================================================
+
+# -------------------------------------------------------------------------
+#  1. ERROR DE EJECUCIÓN (Script bloqueado / Restricción de políticas)
+#  Error común: "El archivo no se puede cargar porque la ejecución de scripts está deshabilitada..."
+# -------------------------------------------------------------------------
+
+# Cambia la política de seguridad para permitir ejecutar herramientas o comandos bloqueados temporalmente:
+Set-ExecutionPolicy RemoteSigned -Scope Process -Force
+
+# Si te sigue marcando error de permisos del sistema, abre otra PowerShell como ADMINISTRADOR y pon:
+Set-ExecutionPolicy Unrestricted -Force
+
+# -------------------------------------------------------------------------
+#  2. EL ERROR DEL OPERADOR "<" (Al intentar restaurar un .sql)
+#  Error clásico: "The '<' operator is reserved for future use."
+# -------------------------------------------------------------------------
+# PowerShell NO entiende el operador "<" de forma nativa. Si lo usas, se rompe.
+# Solución 1 (Usar la tubería Cat + MySQL):
+Get-Content respaldo_completo_Bryan.sql | mysql -u JohnSmith -p empresa_Bryan
+
+# Solución 2 (Ejecutar CMD en una sola línea para que se trague el operador original):
+cmd.exe /c "mysql -u JohnSmith -p empresa_Bryan < respaldo_completo_Bryan.sql"
+
+# -------------------------------------------------------------------------
+#  3. ERRORES DE CODIFICACIÓN (Caracteres basura, acentos rotos o símbolos raros)
+#  Pasa cuando guardas un respaldo y PowerShell lo exporta en un formato extraño.
+# -------------------------------------------------------------------------
+# Obliga a PowerShell a leer y escribir el archivo estrictamente en UTF-8 limpio:
+Get-Content .\respaldo_completo_Bryan.sql -Encoding utf8 | mysql -u JohnSmith -p empresa_Bryan
+
+# Si vas a sacar un respaldo usando mysqldump desde PowerShell, fuerza la salida limpia así:
+mysqldump -u respaldo_Bryan -p empresa_Bryan --result-file="respaldo_completo_Bryan.sql"
+# (Usar --result-file evita que PowerShell corrompa el archivo al redirigir el texto)
+# -------------------------------------------------------------------------
+#  4. ERROR: "El término 'mysql' o 'mysqldump' no se reconoce..."
+#  Significa que PowerShell no sabe dónde está instalado MySQL.
+# -------------------------------------------------------------------------
+# Solución rápida: Cárgalo a la memoria de la sesión actual apuntando a tu carpeta de MySQL (ajusta tu versión):
+$env:Path += ";C:\Program Files\MySQL\MySQL Server 8.0\bin"
+
+# Si no funciona, entra directo a la carpeta bin antes de tirar el comando:
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+# Nota: Estando dentro de la carpeta bin, en PowerShell debes anteponer ".\" para ejecutarlo:
+.\mysql -u JohnSmith -p
+# -------------------------------------------------------------------------
+#  5. ¿CÓMO LIMPIAR LA PANTALLA O CANCELAR ALGO ATORADO?
+# -------------------------------------------------------------------------
+# Si se queda pasmado esperando una contraseña que no puedes escribir o se congeló:
+# Presiona la combinación de teclas: CTRL + C (Fuerza el cierre del proceso actual)
+
+# Limpiar toda la porquería de la pantalla para volver a empezar limpio:
+Clear-Host
+# (O su alias corto):
+cls
+
+```
+Aquí tienes el glosario definitivo para el examen, formateado como código SQL comentado para que lo puedas tener abierto en la misma pantalla. Explica detalladamente qué significa cada bandera (`-u`, `-p`, etc.) tanto para conectar a **MySQL** como para usar **`mysqldump`**.
+
+```sql
+-- =========================================================================
+--  DICCIONARIO DE BANDERAS Y PARÁMETROS: EXPLICACIÓN DE COMANDOS DE EXAMEN
+-- =========================================================================
+
+-- -------------------------------------------------------------------------
+--  1. BANDERAS ESENCIALES (Se usan tanto en mysql como en mysqldump)
+-- -------------------------------------------------------------------------
+
+--  -u  [Usuario] -> Define con qué cuenta te vas a conectar al servidor.
+--      Ejemplo: -u root o -u respaldo_Bryan
+--      Nota: No dejes espacio entre la bandera y el nombre (ej. -uroot funciona igual).
+
+--  -p  [Password] -> Le avisa al sistema que el usuario tiene contraseña.
+--      IMPORTANTE: Siempre ponlo al final del comando. Al dar Enter, la terminal 
+--      te abrirá una línea oculta ("Enter password:") para que la escribas seguro.
+--      ¡OJO! Si pones la contraseña pegada a la -p (ej. -pResp123*), entrará directo,
+--      pero si dejas un espacio (ej. -p Resp123*), marcará un error gravísimo 
+--      porque MySQL pensará que "Resp123*" es el nombre de una base de datos.
+
+--  -h  [Host / Servidor] -> Especifica a qué dirección IP o servidor te conectas.
+--      Por defecto, si no lo pones, MySQL asume que es tu propia máquina ('localhost').
+--      Ejemplo si te lo piden en red: -h 127.0.0.1 o -h localhost
+
+--  -e  [Execute] -> Permite ejecutar un comando SQL directo desde la terminal (CMD/PowerShell)
+--      SIN necesidad de entrar al prompt de "mysql>". Es una chulada para ahorrar tiempo.
+--      Ejemplo: mysql -u root -p -e "DROP DATABASE empresa_Bryan;"
+
+
+-- -------------------------------------------------------------------------
+--  2. BANDERAS EXCLUSIVAS DE "mysqldump" (Para sacar copias de seguridad)
+-- -------------------------------------------------------------------------
+
+--  --no-data  [Solo Estructura] -> Le dice al comando que ignore por completo los
+--             registros de las tablas y que solo exporte el esqueleto (los CREATE TABLE).
+--             Indispensable si te piden un "respaldo estrictamente estructural".
+
+--  --compatible=ansi  [Compatibilidad] -> Modifica el archivo generado para que use
+--                     un formato estándar de SQL. Sirve para que ese respaldo se pueda
+--                     subir sin errores en otros gestores (como PostgreSQL o Oracle).
+
+--  --no-tablespaces  [Sin espacios de tabla] -> Desactiva la consulta de archivos internos
+--                    de almacenamiento del sistema. Es el comando salvavidas que usamos
+--                    para quitar el error de incompatibilidad de "only_full_group_by".
+
+--  --result-file=  [Archivo de salida] -> Reemplaza de forma segura al operador ">" 
+--                  cuando estás en PowerShell. Le dice a mysqldump exactamente en qué
+--                  ruta y con qué nombre guardar el archivo .sql sin romper el texto.
+--                  Ejemplo: mysqldump -u root -p bd --result-file="copia.sql"
+
+
+-- -------------------------------------------------------------------------
+--  3. LOS OPERADORES DE DIRECCIÓN (Los que mueven la información)
+-- -------------------------------------------------------------------------
+
+--   >  [Exportar / Guardar] -> Agarra todo lo que genere el comando de la izquierda
+--      y lo inyecta dentro de un archivo nuevo a la derecha. (Se usa para RESPALDAR).
+--      Ejemplo: mysqldump ... > respaldo.sql
+
+--   <  [Importar / Cargar] -> Agarra el contenido del archivo de la derecha y lo
+--      inyecta directamente dentro del comando o base de datos de la izquierda. (Se usa para RESTAURAR).
+--      Ejemplo: mysql ... empresa_Bryan < respaldo.sql
+--      RECUERDA: En PowerShell se rompe; en PowerShell usa el truco de "Get-Content".
+
+
+-- -------------------------------------------------------------------------
+--  4. ANALIZANDO UN COMANDO COMPLETO DE EJEMPLO
+-- -------------------------------------------------------------------------
+
+-- Supongamos que tiras esto en CMD:
+-- mysqldump -u respaldo_Bryan -p --no-data empresa_Bryan empleados > estructura.sql
+
+-- Traducido paso a paso significa:
+-- 1. "mysqldump": Herramienta de respaldos.
+-- 2. "-u respaldo_Bryan": Hazlo con el usuario de respaldos.
+-- 3. "-p": Pídeme la contraseña en el siguiente renglón.
+-- 4. "--no-data": No metas los registros, solo el diseño.
+-- 5. "empresa_Bryan": Busca dentro de esta base de datos...
+-- 6. "empleados": ...específicamente esta sola tabla.
+-- 7. "> estructura.sql": Y todo el resultado guárdamelo en este archivo.
+
+```
